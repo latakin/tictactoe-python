@@ -1,12 +1,20 @@
 #step 1:display a 3 by 3 game board
-gamelist = [' ', ' ',' ',' ',' ',' ',' ',' ',' ']
+gamelist = [' ',' ',' ',' ',' ',' ',' ',' ',' ']
 choice = ''
 def display_board(gamelist):
     
+    print('        |           |        ')
+    print('  {}     |    {}      |   {}   '.format(gamelist[0], gamelist[1], gamelist[2]))
+    print('________|___________|________')
+    print('        |           |        ')
+    print('  {}     |    {}      |   {}   '.format(gamelist[3], gamelist[4], gamelist[5]))
+    print('________|___________|________')
+    print('        |           |        ')
+    print('  {}     |    {}      |   {}   '.format(gamelist[6], gamelist[7], gamelist[8]))
     
-    print([gamelist[0], gamelist[1],gamelist[2]])
-    print([gamelist[3], gamelist[4],gamelist[5]])
-    print([gamelist[6], gamelist[7],gamelist[8]])
+    
+    
+    
             
 
 #step 2: allow users to select either 'X' or 'O'
@@ -66,29 +74,53 @@ def instructions():
     print([0,1,2])
     print([3,4,5])
     print([6,7,8])
+
+
+#step 5: check if their is a winner
+def check_winner(g):
+    # All 8 possible winning combinations
+    winning_combos = [
+        [0,1,2], [3,4,5], [6,7,8],  # rows
+        [0,3,6], [1,4,7], [2,5,8],  # columns
+        [0,4,8], [2,4,6]            # diagonals
+    ]
+    
+    for combo in winning_combos:
+        a, b, c = combo
+        if g[a] == g[b] == g[c] and g[a] != ' ':
+            return True
+            
+    return False
+            
+
     
 
 def play_game():
     instructions()
-    list = gamelist
-    display_board(list)
+    mylist = gamelist
+    display_board(mylist)
     x = user_choice()
     
     selection = x
     
     filled = False
+    
    
     
     while not filled:
-        if ' ' in list:
+        if ' ' in mylist:
           
-            print(select_position(list, selection))
-            print(selection)
-            display_board(list)
-            selection = switch_player(selection)
+            print(select_position(mylist, selection))
+            display_board(mylist)
+            isWinner = check_winner(mylist)
+            if isWinner:
+                print(f'Player {selection} wins the game')
+                filled = True
+            else:
+                selection = switch_player(selection)
             
         else:
-            display_board(list)
+            display_board(mylist)
             print('Game Over') 
             filled = True   
         
@@ -100,6 +132,6 @@ play_game()
     
 
 
-#step 5: check if their is a winner
+
 #step 6: check if theres a tie and ask to start a new game
 
