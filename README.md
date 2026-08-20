@@ -13,6 +13,9 @@ This was my first major project while learning Python. I built it without using 
 - Automatic player switching
 - Announces the winner when the game ends
 
+##UPDATE ON V2
+-i have added computer opponent to play against and trust me, you will have a hard time against it.
+
 ## How to Play
 
 1. Run the game using:
