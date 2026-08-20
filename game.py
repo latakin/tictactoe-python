@@ -1,6 +1,8 @@
 #step 1:display a 3 by 3 game board
 gamelist = [' ',' ',' ',' ',' ',' ',' ',' ',' ']
-choice = ''
+X = "X"
+O = "O"
+TIE = "TIE"
 def display_board(gamelist):
     
     print('        |           |        ')
@@ -17,66 +19,33 @@ def display_board(gamelist):
     
             
 
-#step 2: allow users to select either 'X' or 'O'
-def user_choice():
-    done = False
-    
-    while  not done :
-        userInput = input("Do you want to choose 'X' or 'O' ? ")
-        userInput = userInput.upper()
-        if userInput == 'X' or userInput == 'O':
-            print(f'Player 1 chooses {userInput}')
-            choice = userInput
-            done = True
-        else:
-            print('You did not entere either X or O')
-    return choice
 
-#step 3: ask user to select position between 1 and 9
-def select_position(gamelist, choice):
-    
-    done = False
-    while not done:
-        position = input('select a position between 0-8? ')
-        if position.isdigit():
-            position = int(position)
-            if position <= len(gamelist) - 1:
-                if gamelist[position] == ' ':
-                    gamelist[position] = choice
-                    done = True
-                else:
-                    print('Position is taken')
-            else:
-                print('your number is out of range')  
-        else:
-            print('you didnt enter a number')
-    
-    return 'done'
-        
-#step 4: switch player
-def switch_player(choice):
-    if choice == 'X':
-        choice = 'O'
-        print('Next Players turn')
-    elif choice == 'O':
-        choice = 'X'
-        print('Next players turn')
-    
-    return choice
+def pieces():
+    #Determine if player or computer goes first
+    go_first = input("do you require the first move?  (y/n): ")
+    if go_first == 'y':
+        print('then take the first move, you will need it')
+        human = X
+        computer = O
+    else:
+        print('your bravery will be your undoing.... i will go first')
+        computer = X
+        human = O
+
+    return computer, human
 
 
-#Step 5: instructions Function
 
-def instructions():
-    print('Welcome to my TicTacToe Game')
-    print('INSTRUCTIONS')
-    print('This are the positions of the board')
-    print([0,1,2])
-    print([3,4,5])
-    print([6,7,8])
+def legal_moves(gamelist):
+    #Create list of legal moves
+    moves = []
+    for element in range(len(gamelist)):
+        if gamelist[element] == " ":
+            moves.append(element)
+    return moves
 
 
-#step 5: check if their is a winner
+
 def check_winner(g):
     # All 8 possible winning combinations
     winning_combos = [
@@ -85,47 +54,130 @@ def check_winner(g):
         [0,4,8], [2,4,6]            # diagonals
     ]
     
-    for combo in winning_combos:
-        a, b, c = combo
-        if g[a] == g[b] == g[c] and g[a] != ' ':
-            return True
+    for row in winning_combos:
+        
+        if g[row[0]] == g[row[1]] == g[row[2]] != ' ':
+            winner = g[row[0]]
             
-    return False
+            return winner
+    if " " not in gamelist:
+        return TIE
+    
+    return None
+
+ 
+# Get human move
+def human_move(gamelist, human):
+    legal = legal_moves(gamelist)
+    move = None
+    while move not in legal:
+        move = int(input('where will you move (0-8) ? '))
+        if move not in legal:
+            print("That square is already occupied")
+    print("fine...")
+
+    return move
+
+
+def computer_move(gamelist, computer, human):
+    gamelist = gamelist[:]
+    best_moves = (4, 0, 2, 6, 8, 1, 3, 5, 7)
+
+    print("i shall take suqare number", end = " ")
+    
+    #if computer can win take the move
+    for move in legal_moves(gamelist):
+        gamelist[move] = computer
+        if check_winner(gamelist) == computer:
+            print(move)
+            return move
+        #done checking move, undo it
+        gamelist[move] = " "
+        #if human can win, block the move
+        for move in legal_moves(gamelist):
+            gamelist[move] = human
+            if check_winner(gamelist) == human:
+                print(move)
+                return move
+            #done checking move, undo it
+            gamelist[move] = " "
+
+        for move in best_moves:
+            if move in legal_moves(gamelist):
+                print(move)
+                return move
+            
+
+
+#switch turn between computer and human
+def switch_player(turn):
+    if turn == X:
+        return O
+    else:
+        return X
+
+
+
+#this function congratulates the winner
+def congrat_winner(the_winner,computer,human):
+    if the_winner != TIE:
+        print(the_winner, "won!\n")
+    else:
+        print("its a tie")
+
+    if the_winner == computer:
+        print("I am triumphant human. \n" \
+              "proof that computers are superior")
+    elif the_winner == human:
+        print("No no! It cannot be, you tricked me human \n" \
+              "But Never again i swear!!!!")
+
+    elif the_winner == TIE:
+        print("you were lucky to get a draw human")
+
+
+
+def instructions():
+    print('Welcome to my TicTacToe Game')
+    print('INSTRUCTIONS')
+    print('This are the positions of the board')
+    print([0,1,2])
+    print([3,4,5])
+    print([6,7,8])
+    print("You will be playing against the computer, Be READY!!!!")
+
+
+
+
             
 
     
 
 def play_game():
     instructions()
+    computer, human = pieces()
     mylist = gamelist
     display_board(mylist)
-    x = user_choice()
+    turn = X
     
-    selection = x
-    
-    filled = False
-    
-   
-    
-    while not filled:
-        if ' ' in mylist:
-          
-            print(select_position(mylist, selection))
-            display_board(mylist)
-            isWinner = check_winner(mylist)
-            if isWinner:
-                print(f'Player {selection} wins the game')
-                filled = True
-            else:
-                selection = switch_player(selection)
-            
+    while not check_winner(mylist):
+        if turn == human:
+            move = human_move(mylist, human)
+            mylist[move] = human
         else:
-            display_board(mylist)
-            print('Game Over') 
-            filled = True   
+            move = computer_move(mylist, computer, human)
+            mylist[move] = computer
+        display_board(mylist)
+        turn = switch_player(turn)
+    
+    the_winner = check_winner(mylist)
+    congrat_winner(the_winner, computer, human)
         
 
 play_game()
+
+
+input("\n\nPress enter key to quit.")
 
 
     
